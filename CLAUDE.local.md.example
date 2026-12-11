@@ -1,0 +1,18 @@
+<!-- Plantilla de notas personales. Para usarla:  cp CLAUDE.local.md.example CLAUDE.local.md
+     Claude Code carga CLAUDE.local.md junto con CLAUDE.md, pero git lo ignora:
+     aquí van tus preferencias, no las del equipo. No escribas contraseñas ni tokens. -->
+
+# Mis notas personales
+
+## Cómo quiero que me respondas
+
+- <Ejemplo: explícame cada cambio como a alguien que empieza con Nuxt>
+
+## Mi entorno
+
+- Sistema operativo: <Ejemplo: macOS>
+- Puerto local: <Ejemplo: 3000>
+
+## En qué estoy trabajando
+
+- <Ejemplo: mejorar los mensajes de error de /donar>
