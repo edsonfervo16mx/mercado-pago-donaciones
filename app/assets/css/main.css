@@ -1,0 +1,41 @@
+@import "tailwindcss";
+@import "@fontsource-variable/bricolage-grotesque";
+@import "@fontsource-variable/figtree";
+
+@theme {
+  --color-cream: #FBF6EC;
+  --color-sand: #EFE2C8;
+  --color-ink: #1F2A44;
+  --color-brand: #B8431F;
+  --color-brand-dark: #973516;
+  --color-gold: #E9B44C;
+
+  --font-sans: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-cream font-sans text-ink antialiased;
+  }
+
+  h1, h2, h3 {
+    @apply font-display text-balance;
+  }
+
+  :focus-visible {
+    @apply outline-3 outline-offset-3 outline-ink;
+  }
+
+  .on-dark :focus-visible {
+    @apply outline-gold;
+  }
+}
+
+@utility wrap {
+  @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+}
+
+@utility btn-donate {
+  @apply inline-flex min-h-12 items-center justify-center rounded-lg bg-brand px-6 text-center font-semibold text-white transition-colors hover:bg-brand-dark;
+}
