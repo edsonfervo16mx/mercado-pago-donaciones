@@ -9,6 +9,7 @@
   --color-brand: #B8431F;
   --color-brand-dark: #973516;
   --color-gold: #E9B44C;
+  --color-data: #2F5FB3;
 
   --font-sans: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
@@ -38,4 +39,34 @@
 
 @utility btn-donate {
   @apply inline-flex min-h-12 items-center justify-center rounded-lg bg-brand px-6 text-center font-semibold text-white transition-colors hover:bg-brand-dark;
+}
+
+@layer components {
+  .panel {
+    @apply rounded-2xl bg-white p-5 sm:p-6;
+  }
+
+  .field {
+    @apply min-h-12 rounded-lg border-2 border-ink bg-white px-3 font-normal;
+  }
+
+  .btn-quiet {
+    @apply inline-flex min-h-12 items-center rounded-lg border-2 border-ink px-5 font-semibold transition-colors hover:bg-ink hover:text-cream disabled:pointer-events-none disabled:opacity-50;
+  }
+
+  .data-table {
+    @apply w-full text-left whitespace-nowrap tabular-nums;
+  }
+
+  .data-table :is(th, td) {
+    @apply border-b border-ink/10 py-3 pr-6 last:pr-0;
+  }
+
+  .data-table th {
+    @apply border-b-2 border-ink font-semibold;
+  }
+
+  .data-table .num {
+    @apply text-right;
+  }
 }

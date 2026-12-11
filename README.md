@@ -21,7 +21,7 @@ Sitio web donde cualquier persona puede conocer a la Fundación VENTURA y donarl
 4. Paga en Mercado Pago (Checkout Pro).
 5. Regresa a `/donar/gracias`, que muestra el resultado real del pago.
 
-**Fuera de alcance en esta versión:** cuentas de usuario, base de datos, panel de administración, donaciones recurrentes, correos y recibos deducibles. Los pagos se consultan en el panel de Mercado Pago.
+**Fuera de alcance en esta versión:** cuentas de usuario, base de datos, donaciones recurrentes, correos y recibos deducibles. Los donativos se consultan en [`/admin`](#panel-admin), con datos de Mercado Pago.
 
 ## 2. Reglas obligatorias
 
@@ -92,6 +92,7 @@ Crea `.env.example` (sin valores) y `.env` (con valores, nunca en git):
 NUXT_MP_ACCESS_TOKEN=          # Access Token de prueba. Secreto.
 NUXT_MP_WEBHOOK_SECRET=        # Clave secreta de Webhooks. Secreta.
 NUXT_PUBLIC_SITE_URL=          # URL pública sin diagonal final
+NUXT_ADMIN_PASSWORD=           # Contraseña de /admin, 12 caracteres o más, con letras. Secreta.
 ```
 
 - Nuxt asigna estas variables a `runtimeConfig` por su nombre; léelas con `useRuntimeConfig(event)`.
@@ -109,13 +110,19 @@ app/
     index.vue            # landing
     donar/index.vue      # elegir monto
     donar/gracias.vue    # resultado del pago
+    admin.vue            # panel de donaciones
+  components/admin/      # acceso, gráficas y tablas del panel
 server/
   api/donations/index.post.ts        # crea la preferencia
   api/donations/status.get.ts        # consulta el pago
   api/webhooks/mercadopago.post.ts   # recibe notificaciones
+  api/admin/             # login, logout y donations
+  utils/admin.ts         # contraseña y sesión
+  utils/donations.ts     # convierte pagos en donativos
   utils/mercadopago.ts               # cliente del SDK
 shared/
   donation.ts            # montos, límites y esquema zod (cliente y servidor)
+  admin.ts               # balance, periodos y CSV del panel
 tests/
 ```
 
@@ -163,6 +170,14 @@ Mercado Pago regresa aquí en todos los casos. La página consulta `/api/donatio
 | `pending`, `in_process` | "Tu donativo está en proceso" |
 | `rejected`, `cancelled` | "No se pudo completar" y botón para reintentar |
 | Sin pago o no verificable | Mensaje neutro y enlace a `/donar` |
+
+### Panel `/admin`
+
+Muestra balance, gráficas, lista de operaciones y descarga CSV, por periodo. Si falta `NUXT_ADMIN_PASSWORD`, queda cerrado.
+
+- **Datos:** se leen de Mercado Pago en cada visita. Un pago cuenta como donativo si su descripción es `DONATION_TITLE`; si cambias ese texto, el panel deja de ver los anteriores.
+- **Balance:** neto = donado − devoluciones − comisiones e impuestos. Solo cuentan los pagos aprobados, devueltos y con contracargo, en la fecha del pago original.
+- **Seguridad:** toda ruta nueva de `server/api/admin/` debe empezar con `await requireAdmin(event)`. La sesión dura 8 horas y se cierra al cambiar la contraseña. El panel no muestra datos personales del donante.
 
 ## 8. Integración con Mercado Pago
 
@@ -246,7 +261,7 @@ Al cerrar cada fase, ejecuta `npm run build` y `npx nuxi typecheck`, y muéstral
 - [x] **Fase 3, donación:** formulario y `shared/donation.ts` con pruebas. *Lista cuando* rechaza vacío, 9, 50001, decimales y texto, y acepta 10, 50 y 50000.
 - [x] **Fase 4, pagos:** preferencia, estado y página de resultado. Requiere las llaves en `.env`. *Lista cuando* los pagos con `APRO`, `CONT` y `OTHE` muestran su mensaje correcto, y alterar la URL de regreso no muestra un pago falso. Nota: `CONT` solo se probó con una respuesta simulada.
 - [x] **Fase 5, webhook:** *Lista cuando* un pago de prueba llega y se registra, y una firma falsa recibe `401`.
-- [ ] **Fase 6, producción:** solo cuando el usuario la pida. Hosting con HTTPS, credenciales productivas, webhook en modo productivo, límite de solicitudes en `POST /api/donations`, aviso de privacidad y un donativo real pequeño.
+- [ ] **Fase 6, producción:** solo cuando el usuario la pida. Hosting con HTTPS, credenciales productivas, webhook en modo productivo, límite de solicitudes en `POST /api/donations`, aviso de privacidad revisar que el límite de intentos de `/admin` sirva en el hosting (vive en memoria) y un donativo real pequeño.
 
 ## 10. Pendientes del usuario
 
@@ -256,6 +271,7 @@ Ninguno bloquea las fases 1 a 3.
 | --- | --- |
 | Access Token de prueba en `.env` | Fase 4 |
 | Clave secreta de Webhooks en `.env` | Fase 5 |
+| Contraseña `NUXT_ADMIN_PASSWORD` en `.env` | Panel `/admin` |
 | Monto mínimo y máximo definitivos | Fase 6 |
 | Logo, colores, fotos autorizadas y datos de contacto | Fase 6 |
 | Dominio, hosting y aviso de privacidad | Fase 6 |

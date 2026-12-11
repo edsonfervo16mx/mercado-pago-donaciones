@@ -1,5 +1,5 @@
 import { Preference } from 'mercadopago'
-import { donationSchema } from '#shared/donation'
+import { DONATION_TITLE, donationSchema } from '#shared/donation'
 
 export default defineEventHandler(async (event) => {
   const body = donationSchema.safeParse(await readBody(event))
@@ -16,7 +16,7 @@ export default defineEventHandler(async (event) => {
       body: {
         items: [{
           id: 'donativo',
-          title: 'Donativo a Fundación VENTURA',
+          title: DONATION_TITLE,
           quantity: 1,
           unit_price: body.data.amount,
           currency_id: 'MXN',

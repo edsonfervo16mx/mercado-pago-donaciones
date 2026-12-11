@@ -6,6 +6,9 @@ export const DEFAULT_AMOUNT = 100
 export const MIN_AMOUNT = 10
 export const MAX_AMOUNT = 50_000
 
+/** Nombre del cobro en Mercado Pago. El panel lo usa para reconocer los donativos: si cambia, dejará de ver los anteriores. */
+export const DONATION_TITLE = 'Donativo a Fundación VENTURA'
+
 /** Cuerpo de POST /api/donations. El servidor debe validarlo siempre. */
 export const donationSchema = z.object({
   amount: z.number().int().min(MIN_AMOUNT).max(MAX_AMOUNT),
